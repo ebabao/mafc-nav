@@ -99,9 +99,10 @@ def display_metrics(m, final_nav):
 
 
 def derive_series(ns):
-    """由真实月度净值序列派生回撤 / 月度收益 / 分年统计"""
+    """由真实月度净值序列派生回撤 / 月度收益 / 分年统计。
+    主展示序列取 v1.2（z['v12']，缺失时回退 v1.0 的 z['live']），确保曲线/回撤/月度同源。"""
     dates = [z["month"] for z in ns]
-    live = [float(z["live"]) for z in ns]
+    live = [float(z.get("v12", z["live"])) for z in ns]
     research = [float(z["research"]) for z in ns]
 
     peak, dd = -float("inf"), []
@@ -361,9 +362,11 @@ def build():
     param_reg = jload(os.path.join(VOUT, "param_registry.json"))
 
     ns = M["nav_series"]
-    dates, live, research, dd, monthly, yearly = derive_series(ns)
-    mlive = M["metrics"]["live"]
+    dates, v12_series, research, dd, monthly, yearly = derive_series(ns)  # 主展示=v1.2
+    v10_series = [float(z["live"]) for z in ns]                            # v1.0 对照，保留
+    mlive = M["metrics"]["live"]          # v1.0 对照指标
     mres = M["metrics"]["research"]
+    mv12 = M["metrics"].get("v12") or mlive   # v1.2 上线口径指标
     sig = M["latest_signal"]
     pol = M.get("live_policy", {})
     dsc = M.get("disclosure", {})
@@ -409,18 +412,22 @@ def build():
     nav_obj = {
         "_units": "日期为月度(YYYY-MM)；nav/research 为净值倍数(起点=1)；dd/ret_pct/*_pct 为百分数；sharpe/calmar 为原值",
         "dates": dates,
-        "nav": [r(v, 6) for v in live],
+        "nav": [r(v, 6) for v in v10_series],              # v1.0 历史口径（追溯对照）
         "research": [r(v, 6) for v in research],
+        "v12": [r(v, 6) for v in v12_series],              # v1.2 上线口径净值（主展示）
         "dd": dd,
         "monthly": monthly,
         "yearly": yearly,
         "metrics": {
-            "live": display_metrics(mlive, live[-1]),
+            "live": display_metrics(mlive, v10_series[-1]),      # v1.0 历史对照
             "research": display_metrics(mres, research[-1]),
+            "v12": display_metrics(mv12, v12_series[-1]),        # v1.2 上线口径（主展示）
         },
+        "version": "v1.2",
+        "version_note": M.get("version_note"),
         "scenarios": scenarios,
         "attribution": attribution,          # 业绩归因：各资产年度累计贡献
-        "final_nav": r(live[-1], 4),
+        "final_nav": r(v12_series[-1], 4),
         "as_of": M.get("as_of_date"),
         "source": "model_state.json · vendor/prod 引擎现场回测",
     }
@@ -600,9 +607,9 @@ def build():
             "mark": "MF",
             "name": "MAFC 固定规则组合",
             "short_name": "MAFC 研究看板",
-            "subtitle": "RS 相对动量轮动 + 双均线 MA5/12 择时 + 黄金 + 中国利率债",
+            "subtitle": "多周期RS动量轮动 + 双均线 MA5/12 择时 + 黄金 + 中国利率债",
             "eyebrow": "MAFC FIXED-RULE COMPOSITE",
-            "version": "上线口径 v1.0（S3）",
+            "version": "上线口径 v1.2",
         },
         "as_of": M.get("as_of_date"),
         "generated_at": sync.get("generated_at") or M.get("generated_at"),
@@ -611,9 +618,11 @@ def build():
         "params_fp": fp,
         "source_prod": M.get("source_prod"),
         "basis": (
-            "上线口径 = 15bp 单边成本 + QDII 溢价>2% 不建仓 + 回撤熔断，是唯一实盘决策口径；"
-            "研究口径 5bp 仅作对照，不得用于对外业绩展示。日间无新月度行情时净值沿用上月"
-            "（carry_forward），不编造日波动；月度净值仅在月末数据确认后更新。"
+            "v1.2 上线口径 = 多周期RS动量(0.5·12M+0.3·6M+0.2·3M)选股 + 15bp 单边成本 + "
+            "QDII 溢价>2% 不建仓 + 回撤熔断，是唯一实盘决策口径；v1.0(单周期RS12M)作历史对照。"
+            "v1.2 相对 v1.0 在实盘口径全区间 Sharpe 0.867→0.882、CAGR 12.02%→12.06%，"
+            "实盘口径 6 折 Walk-Forward 跑赢 5/6 折。研究口径 5bp 仅作对照，不得用于对外业绩展示。"
+            "日间无新月度行情时净值沿用上月（carry_forward），不编造日波动；月度净值仅在月末数据确认后更新。"
         ),
         "sync": {
             "last_sync": sync.get("generated_at"),

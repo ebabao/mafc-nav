@@ -4,7 +4,7 @@ name: mafc-nav 每日同步与独立 Pages 部署
 #   · 独立仓库 / 独立并发组 / 独立 Pages 站点 / 独立 environment
 #   · 错峰 cron：本工程 UTC 01:30（北京 09:30），all-weather-nav 为 UTC 11:20 / 13:00
 #   · 站点产物仅含 index.html + data/ 接口，不与其他仓库共用发布源
-# 策略：MAFC 固定规则组合（RS 相对动量轮动 + 双均线 MA5/12 择时 + 黄金 + 中国利率债）
+# 策略：MAFC 固定规则组合 v1.2（多周期RS动量 + 双均线 MA5/12 择时 + 黄金 + 中国利率债）
 
 on:
   schedule:
@@ -63,6 +63,7 @@ jobs:
         run: |
           test -f vendor/prod/src/engine.py
           test -f vendor/prod/src/execution.py
+          test -f vendor/prod/src/v12_signals.py
           test -f vendor/prod/src/calibrate.py
           test -f vendor/prod/data/clean/prices_monthly.csv
           test -f vendor/data/premium_monthly.csv

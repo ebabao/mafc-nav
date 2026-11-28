@@ -43,6 +43,7 @@ if not os.path.exists(os.path.join(PROD, "src", "engine.py")):
 sys.path.insert(0, os.path.join(PROD, "src"))
 import engine as E          # noqa: E402
 import execution as X       # noqa: E402
+import v12_signals as V12   # noqa: E402  v1.2 多周期RS动量信号（零侵入）
 
 DATA = os.path.join(ROOT, "data")
 OUT = os.path.join(PROD, "output")
@@ -72,13 +73,21 @@ def state() -> dict:
     with X.cost_context(15):
         r3 = E.run(s, e, p3, signals=sig3, collect=True)
 
+    # v1.2 上线口径：多周期RS动量（0.5·mom12+0.3·mom6+0.2·mom3）+ 同一溢价过滤
+    # 零侵入信号注入，复用引擎全链路；v1.0(live) 保留不动以便追溯对照。
+    sig12 = V12.multi_rs_signals(p3, prem)
+    with X.cost_context(15):
+        r12 = E.run(s, e, p3, signals=sig12, collect=True)
+    m12 = E.metrics(r12["equity"], r12["exposure"], r12["turnover"])
+
     m0 = E.metrics(r0["equity"], r0["exposure"], r0["turnover"])
     m3 = E.metrics(r3["equity"], r3["exposure"], r3["turnover"])
     snap = r3["snapshot"].iloc[-1]
 
     nav = [{"month": str(r3["months"][i]),
             "research": round(float(r0["equity"][i] / r0["equity"][0]), 6),
-            "live": round(float(r3["equity"][i] / r3["equity"][0]), 6)}
+            "live": round(float(r3["equity"][i] / r3["equity"][0]), 6),
+            "v12": round(float(r12["equity"][i] / r12["equity"][0]), 6)}
            for i in range(len(r3["equity"]))]
 
     disc = _j(os.path.join(CFG, "disclosure.json"), {})
@@ -98,6 +107,8 @@ def state() -> dict:
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "as_of_date": datetime.now().strftime("%Y-%m-%d"),
         "model": "MAFC 固定规则组合（RS轮动+MA5/12+黄金+中国利率债）",
+        "version": "v1.2",
+        "version_note": "v1.2 = 多周期RS动量(0.5·12M+0.3·6M+0.2·3M)选股；v1.0=单周期RS12M。两者同为实盘口径15bp+溢价过滤+熔断，v1.0(live)保留作对照。",
         "source_prod": os.path.relpath(PROD, WORKSPACE),
         "engine_cost_restored": E.COST == 0.0005,
         "period": {"start": str(r3["months"][0]), "end": str(r3["months"][-1]),
@@ -106,7 +117,8 @@ def state() -> dict:
                         "dd_thr": p3.dd_thr, "brake": p3.brake, "max_lev": p3.max_lev},
         "metrics": {
             "research": {k: round(float(v), 6) for k, v in m0.items()},
-            "live": {k: round(float(v), 6) for k, v in m3.items()},
+            "live": {k: round(float(v), 6) for k, v in m3.items()},   # v1.0 对照，保留
+            "v12": {k: round(float(v), 6) for k, v in m12.items()},   # v1.2 上线口径
         },
         "latest_signal": {
             "decision_month": str(snap["month"]),
@@ -140,5 +152,6 @@ def state() -> dict:
 if __name__ == "__main__":
     d = state()
     print(f"模型接口 OK：{d['period']['start']}~{d['period']['end']} {d['period']['n_months']}月，"
-          f"上线口径 CAGR {d['metrics']['live']['cagr']*100:.2f}% / Sharpe {d['metrics']['live']['sharpe']:.3f}，"
+          f"v1.2上线 CAGR {d['metrics']['v12']['cagr']*100:.2f}% / Sharpe {d['metrics']['v12']['sharpe']:.3f} "
+          f"(v1.0对照 {d['metrics']['live']['cagr']*100:.2f}%/{d['metrics']['live']['sharpe']:.3f})，"
           f"净值点 {len(d['nav_series'])}，COST恢复={d['engine_cost_restored']}")

@@ -175,9 +175,11 @@ def main():
     t = time.time()
     import model_api
     model = model_api.state()
+    _mv = model["metrics"].get("v12") or model["metrics"]["live"]
     log("Stage2 模型状态", "PASS",
-        f"上线口径 CAGR {model['metrics']['live']['cagr']*100:.2f}% / "
-        f"Sharpe {model['metrics']['live']['sharpe']:.3f}，净值 {len(model['nav_series'])} 点", t, recs)
+        f"v1.2上线 CAGR {_mv['cagr']*100:.2f}% / Sharpe {_mv['sharpe']:.3f} "
+        f"(v1.0对照 {model['metrics']['live']['cagr']*100:.2f}%/{model['metrics']['live']['sharpe']:.3f})，"
+        f"净值 {len(model['nav_series'])} 点", t, recs)
 
     # Stage 3（首次正式同步清理预验证残留，确保产生干净的初始版本）
     t = time.time()
@@ -272,9 +274,10 @@ def main():
 
     pa = "/".join(f"{k}:{v['last_trade_date'] or 'NA'}" for k, v in per_account.items())
     print("\n" + "=" * 68, flush=True)
+    _mv = model["metrics"].get("v12") or model["metrics"]["live"]
     print(f"一行汇总：{run_id} scraped={scraped}/4 new={new_monthly} md={md} "
-          f"per_account=[{pa}]；上线口径 {model['metrics']['live']['cagr']*100:.2f}%/"
-          f"{model['metrics']['live']['sharpe']:.3f}；影子 {shadow.get('version')} "
+          f"per_account=[{pa}]；v1.2上线 {_mv['cagr']*100:.2f}%/"
+          f"{_mv['sharpe']:.3f} (v1.0 {model['metrics']['live']['cagr']*100:.2f}%)；影子 {shadow.get('version')} "
           f"{shadow['status']} 降级={shadow.get('degraded')} 实盘观察 "
           f"{shadow.get('live_observation_months')}月；看板 {dash_info['size_kb']}KB；"
           f"健康检查 {sum(checks.values())}/{len(checks)} → {result['verdict']}", flush=True)

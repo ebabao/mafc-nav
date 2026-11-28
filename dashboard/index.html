@@ -441,7 +441,7 @@ function viewSet(){
   const ix=[];for(let i=start;i<dates.length;i++)ix.push(i);
   return {dates,nav,res,ix,csi800:csi,interp:false,src:"ms"};
  }
- const n=S.nav,dates=n.dates,nav=n.nav,res=n.research;
+ const n=S.nav,dates=n.dates,nav=(n.v12||n.nav),res=n.research;
  const start=rangeStartIdx(dates,S.range);
  const seen={},out=[];
  for(let i=start;i<dates.length;i++)seen[groupKeyDay(dates[i],S.gran)]=i;
@@ -457,7 +457,7 @@ function renderHeader(){
  $("#brandName").textContent=m.brand.short_name;
  $("#hb_eyebrow").textContent=m.brand.eyebrow;
  $("#hb_title").innerHTML=esc(m.brand.name)+'<span class="dot">·</span>净值看板';
- const lv=S.nav.metrics.live;
+ const lv=S.nav.metrics.v12||S.nav.metrics.live;
  $("#hb_sub").innerHTML=`${esc(m.brand.subtitle)} —— 上线口径年化 <b>${nf(lv.cagr,2,"%",true)}</b> · 夏普 <b>${nf(lv.sharpe,3)}</b> · 最大回撤 <b>${nf(lv.mdd,2,"%")}</b>`;
  const bad=sy.fallback;
  $("#live").className="live"+(bad?" warn":"");
@@ -470,7 +470,7 @@ function renderHeader(){
   pill("上线口径",m.brand.version);
 }
 function renderKPI(){
- const n=S.nav,lv=n.metrics.live,rs=n.metrics.research;
+ const n=S.nav,lv=n.metrics.v12||n.metrics.live,rs=n.metrics.research;
  const items=[
   ["累计收益",nf(lv.total_return,2,"%",true),"起点归一化 · 净值 "+nf(lv.final_nav,3)],
   ["上线口径年化",nf(lv.cagr,2,"%",true),"15bp + 溢价过滤 + 熔断"],
@@ -501,7 +501,7 @@ function renderEquity(){
  const n=S.nav,vs=viewSet(),d=pick(vs.dates,vs.ix);
  const nav=pick(vs.nav,vs.ix),rs=pick(vs.res,vs.ix);
  const s1=ren(nav),s2=ren(rs);
- const series=[{name:"上线口径 S3",values:s1,color:"#d93025",area:true,width:2.2},
+ const series=[{name:"上线口径 v1.2",values:s1,color:"#d93025",area:true,width:2.2},
                {name:"研究口径 S0",values:s2,color:"#7c8db0",dash:true,width:1.7}];
  if(vs.csi800){const c=pick(vs.csi800,vs.ix);series.push({name:"中证800",values:ren(c),color:"#e8710a",dash:true,width:1.6});}
  const gLabel={day:"日线",week:"周线",month:"月线",year:"年线"}[S.gran];

@@ -33,6 +33,7 @@ CLEAN = os.path.join(PROD, "data", "clean")
 sys.path.insert(0, HERE)
 import engine as E
 import execution as X
+import v12_signals as V12
 
 ASSETS = ["spx", "ixic", "gold", "cnbond"]
 COST_LIVE = 0.0015
@@ -74,11 +75,14 @@ def decision_weights():
         return wmap, r
 
     w_live, r_live = grab(COST_LIVE, sig2)
+    # v1.2：多周期RS动量 + 同一溢价过滤，实盘口径 15bp
+    sig_v12 = V12.multi_rs_signals(p, prem_arr, X.PREMIUM_THRESHOLD, premium_on=True)
+    w_v12, r_v12 = grab(COST_LIVE, sig_v12)
     # research: 5bp、原始信号(无溢价/无熔断)。live_params 关熔断后信号即原始
     p_res = X.live_params(enable_brake=False)
     sig_res = E.compute_signals(p_res)
     w_res, r_res = grab(COST_RES, sig_res)
-    return w_live, w_res, r_live, r_res
+    return w_live, w_res, r_live, r_res, w_v12
 
 
 def month_anchors_from_board(field, start, end):
@@ -202,29 +206,32 @@ def csi800_series(c8, dates, start_nav=1.0):
 
 
 def main():
-    print("=== 多尺度净值回放（月频决策 + 真实日线逐日估值）===", flush=True)
+    print("=== 多尺度净值回放 v1.2（月频决策 + 真实日线逐日估值）===", flush=True)
     px, c8 = load_daily()
     print(f"日线 {len(px)} 行 {px.index[0].date()} ~ {px.index[-1].date()}", flush=True)
-    w_live, w_res, r_live, r_res = decision_weights()
-    print(f"决策月覆盖: live {len(w_live)} 月, research {len(w_res)} 月", flush=True)
+    w_live, w_res, r_live, r_res, w_v12 = decision_weights()
+    print(f"决策月覆盖: live {len(w_live)} 月, research {len(w_res)} 月, v12 {len(w_v12)} 月", flush=True)
 
     a_live = month_anchors_from_board("nav", START, "2026-11")
     a_res = month_anchors_from_board("research", START, "2026-11")
+    a_v12 = month_anchors_from_board("v12", START, "2026-11")  # v1.2 主口径锚点
     print(f"看板月度锚点 {len(a_live)} 个 {min(a_live)} ~ {max(a_live)}", flush=True)
 
-    # live 与 research 两条口径分别回放（各自成本与决策权重），月末锚定到看板月线
-    d_dates, live_daily = daily_clean(w_live, a_live, px, START, "2026-11", COST_LIVE)
+    # v1.2 为主展示口径；live(v1.0) 与 research 保留作追溯对照
+    d_dates, v12_daily = daily_clean(w_v12, a_v12, px, START, "2026-11", COST_LIVE)
+    _, live_daily = daily_clean(w_live, a_live, px, START, "2026-11", COST_LIVE)
     _, res_daily = daily_clean(w_res, a_res, px, START, "2026-11", COST_RES)
 
-    wk_dates, live_weekly = to_weekly(d_dates, live_daily)
+    wk_dates, v12_weekly = to_weekly(d_dates, v12_daily)
+    _, live_weekly = to_weekly(d_dates, live_daily)
     _, res_weekly = to_weekly(d_dates, res_daily)
     csi_daily = csi800_series(c8, d_dates)
     csi_weekly = csi800_series(c8, wk_dates)
 
-    # 月末一致性校验：日线月末(区间归一) vs 看板月度锚点(同样的区间归一)
+    # 月末一致性校验：v1.2 日线月末 vs 看板 v1.2 月度锚点
     chk = []
-    base = a_live[START]
-    for ym, tgt_raw in a_live.items():
+    base = a_v12[START]
+    for ym, tgt_raw in a_v12.items():
         if ym > "2026-10":
             continue
         last_day = None
@@ -232,30 +239,36 @@ def main():
             if dd[:7] == ym:
                 last_day = dd
         if last_day:
-            got = live_daily[d_dates.index(last_day)]
+            got = v12_daily[d_dates.index(last_day)]
             tgt = tgt_raw / base
             chk.append(abs(got - tgt))
     maxdiff = max(chk) if chk else 0.0
 
     out = {
-        "_units": "dates为YYYY-MM-DD(日/周)；nav/research/csi800为净值倍数(区间起点=1)；月末锚定上线口径到引擎月度nav",
+        "_units": "dates为YYYY-MM-DD(日/周)；nav/v12/research/csi800为净值倍数(区间起点=1)；月末锚定上线口径到引擎月度nav",
+        "version": "v1.2",
         "generated_at": datetime.now().isoformat(timespec="seconds"),
         "start": START, "as_of": d_dates[-1],
         "benchmark": {"name": "中证800", "code": "sh000906", "source": "akshare stock_zh_index_daily",
                       "note": "A股宽基基准，与主策略(美股+黄金+中国利率债)口径不同，仅作相对参照"},
         "data_note": "四资产真实日线(标普/纳指IXIC/COMEX黄金GC/上证国债sh000012)；月末与月度表相关≥0.9997；"
                      "月频决策+月内持仓固定+真实日收益逐日估值，非插值；月末锚定到引擎月度净值；"
+                     "nav/v1.2主口径=多周期RS动量，live=v1.0单周期RS历史对照；"
                      "月度表2026-11-30为占位(今天11-28)，末段用真实日线到11-27。",
         "month_end_anchor_max_abs_diff": round(maxdiff, 6),
-        "daily": {"dates": d_dates, "nav": [round(v, 6) for v in live_daily],
+        "daily": {"dates": d_dates, "nav": [round(v, 6) for v in v12_daily],
+                  "v12": [round(v, 6) for v in v12_daily],
+                  "live_v10": [round(v, 6) for v in live_daily],
                   "research": [round(v, 6) for v in res_daily], "csi800": csi_daily},
-        "weekly": {"dates": wk_dates, "nav": [round(v, 6) for v in live_weekly],
+        "weekly": {"dates": wk_dates, "nav": [round(v, 6) for v in v12_weekly],
+                   "v12": [round(v, 6) for v in v12_weekly],
+                   "live_v10": [round(v, 6) for v in live_weekly],
                    "research": [round(v, 6) for v in res_weekly], "csi800": csi_weekly},
     }
     fp = os.path.join(CLEAN, "nav_multiscale.json")
     with open(fp, "w", encoding="utf-8") as f:
         json.dump(out, f, ensure_ascii=False)
-    print(f"日线 {len(d_dates)} 点 {d_dates[0]}~{d_dates[-1]}  末值 live={live_daily[-1]:.4f} res={res_daily[-1]:.4f} csi800={csi_daily[-1]:.4f}", flush=True)
+    print(f"日线 {len(d_dates)} 点 {d_dates[0]}~{d_dates[-1]}  末值 v12={v12_daily[-1]:.4f} v1.0={live_daily[-1]:.4f} res={res_daily[-1]:.4f} csi800={csi_daily[-1]:.4f}", flush=True)
     print(f"周线 {len(wk_dates)} 点 {wk_dates[0]}~{wk_dates[-1]}", flush=True)
     print(f"月末锚点最大偏差={maxdiff:.6f} (应≈0)", flush=True)
     print(f"落盘 {fp}", flush=True)
