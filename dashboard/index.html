@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>mafc-nav · MAFC 固定规则组合净值看板</title>
-<meta name="description" content="MAFC 固定规则组合（RS 轮动 + 双均线 MA5/12 + 黄金 + 中国利率债）每日同步的净值、回撤、月度收益、分年统计、目标仓位与影子进化数据接口">
+<meta name="description" content="MAFC 固定规则组合 v1.2（多周期RS动量 + 双均线 MA5/12 + 黄金 + 中国利率债）每日同步的净值、回撤、月度收益、分年统计、目标仓位与影子进化数据接口">
 <style>
 :root{--navy:#132a4a;--navy2:#1f3a5f;--brand:#2c5282;--gold:#b8860b;--ink:#22303f;
  --mut:#6b7a8c;--line:#dde4ec;--bg:#f4f6f9;--up:#d93025;--down:#0f9d58;--blue:#2563eb;
@@ -188,7 +188,7 @@ code{background:#eef2f5;padding:1px 6px;border-radius:4px;font-size:12px}
   <div class="wrap" style="padding-bottom:0">
     <div class="hero-eyebrow" id="hb_eyebrow">MAFC FIXED-RULE COMPOSITE</div>
     <h1 id="hb_title">MAFC 固定规则组合<span class="dot">·</span>净值看板</h1>
-    <div class="hero-sub" id="hb_sub">RS 相对动量轮动 × 双均线 MA5/12 择时 × 黄金与中国利率债 ——
+    <div class="hero-sub" id="hb_sub">多周期RS动量轮动 × 双均线 MA5/12 择时 × 黄金与中国利率债 ——
       上线口径年化 <b id="hb_cagr">—</b> · 夏普 <b id="hb_sharp">—</b> · 最大回撤 <b id="hb_dd">—</b></div>
   </div>
 </div>
@@ -521,7 +521,7 @@ function renderEquity(){
   ["研究口径区间涨幅",`<span class="${cls(s2[s2.length-1])}">${nf(s2[s2.length-1],2,"%",true)}</span>`],
   ...extra,
   ["区间最大回撤",`<span class="down">${nf(mdd,2,"%")}</span>`],
-  ["执行口径折损",nf(n.metrics.live.cagr-n.metrics.research.cagr,2,"%",true)],
+  ["执行口径折损",nf((n.metrics.v12||n.metrics.live).cagr-n.metrics.research.cagr,2,"%",true)],
   ["聚合数据点",String(d.length)+" · "+gLabel],["数据截至",d[d.length-1]]]
   .map(([a,b])=>stat(a,b)).join("");
  const ddAll=n.dd;
