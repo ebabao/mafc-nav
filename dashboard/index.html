@@ -210,7 +210,8 @@ code{background:#eef2f5;padding:1px 6px;border-radius:4px;font-size:12px}
         <button data-g="day">日线</button><button data-g="week">周线</button><button data-g="month" class="on">月线</button><button data-g="year">年线</button></div>
       <span class="lab">区间</span><div class="seg" id="range">
         <button data-r="1m">近1月</button><button data-r="3m">近3月</button>
-        <button data-r="1y">近1年</button><button data-r="3y">近3年</button><button data-r="5y">近5年</button>
+        <button data-r="ytd">今年来</button><button data-r="1y">近1年</button>
+        <button data-r="3y">近3年</button><button data-r="5y">近5年</button>
         <button data-r="all" class="on">全部</button></div>
       <span class="lab" id="chartMeta"></span>
     </div>
@@ -420,9 +421,15 @@ function groupKeyDay(d,g){return g==="year"?d.slice(0,4):(g==="month"?d.slice(0,
 /* 区间回溯：按自然时间截取起点下标（近1月回溯1个自然月…），兼容 YYYY-MM 与 YYYY-MM-DD */
 function rangeStartIdx(dates,range){
  const n=dates.length;if(n<2)return 0;
+ const last=dates[n-1],y=+last.slice(0,4),m=+last.slice(5,7);
+ if(range==="ytd"){                            // 今年来：回溯到当年1月
+  const idx=y*12;                              // 当年1月对应的绝对月序
+  const cut=String(y)+"-01";
+  let i=dates.findIndex(x=>x.slice(0,7)>=cut);
+  i=i<0?0:Math.max(0,i-1);
+  return i;}
  const back={"1m":1,"3m":3,"1y":12,"3y":36,"5y":60}[range];
  if(back==null)return 0;                       // all
- const last=dates[n-1],y=+last.slice(0,4),m=+last.slice(5,7);
  const idx=y*12+(m-1)-back;
  const cut=Math.floor(idx/12)+"-"+String(((idx%12)+12)%12+1).padStart(2,"0");
  let i=dates.findIndex(x=>x.slice(0,7)>=cut);
@@ -501,11 +508,11 @@ function renderEquity(){
  const n=S.nav,vs=viewSet(),d=pick(vs.dates,vs.ix);
  const nav=pick(vs.nav,vs.ix),rs=pick(vs.res,vs.ix);
  const s1=ren(nav),s2=ren(rs);
- const series=[{name:"上线口径 v1.2",values:s1,color:"#d93025",area:true,width:2.2},
+ const series=[{name:"本策略",values:s1,color:"#d93025",area:true,width:2.2},
                {name:"研究口径 S0",values:s2,color:"#7c8db0",dash:true,width:1.7}];
  if(vs.csi800){const c=pick(vs.csi800,vs.ix);series.push({name:"中证800",values:ren(c),color:"#e8710a",dash:true,width:1.6});}
  const gLabel={day:"日线",week:"周线",month:"月线",year:"年线"}[S.gran];
- const rLabel={all:"全部","5y":"近5年","3y":"近3年","1y":"近1年","3m":"近3月","1m":"近1月"}[S.range]||S.range;
+ const rLabel={all:"全部","5y":"近5年","3y":"近3年","1y":"近1年","ytd":"今年来","3m":"近3月","1m":"近1月"}[S.range]||S.range;
  const degraded=(S.gran==="day"||S.gran==="week")&&!hasMS();
  $("#chartMeta").textContent=`${degraded?"月线(日/周数据未就绪)":gLabel} · ${rLabel} · ${d.length} 点 · 截至 ${d[d.length-1]}`;
  svgChart($("#c_eq"),d,series,{unit:"%",digits:1,fillExtra:true,zeroBase:true,
@@ -524,17 +531,22 @@ function renderEquity(){
   ["执行口径折损",nf((n.metrics.v12||n.metrics.live).cagr-n.metrics.research.cagr,2,"%",true)],
   ["聚合数据点",String(d.length)+" · "+gLabel],["数据截至",d[d.length-1]]]
   .map(([a,b])=>stat(a,b)).join("");
- const ddAll=n.dd;
- svgChart($("#c_dd"),n.dates,[{name:"净值回撤",values:ddAll,color:"#0f9d58",area:true}],
+ // 爬坑体验跟随上方「区间」选择：按月频区间起点截取，再在区间内重算距前高回撤
+ const ddStart=rangeStartIdx(n.dates,S.range);
+ const ddSrc=n.v12||n.nav;  // 与主展示一致：本策略(v1.2)口径
+ const ddDates=n.dates.slice(ddStart),ddNav=ddSrc.slice(ddStart);
+ // 区间内以区间首点为观察起点重算前高（与「区间选择」语义一致）
+ let pk=-Infinity;const ddAll=ddNav.map(v=>{pk=Math.max(pk,v);return (v/pk-1)*100;});
+ svgChart($("#c_dd"),ddDates,[{name:"净值回撤",values:ddAll,color:"#0f9d58",area:true}],
   {unit:"%",digits:1,ceilingZero:true});
  let worst=0,worstD="",longest=0,cur=0;
- ddAll.forEach((v,i)=>{if(v<worst){worst=v;worstD=n.dates[i];}
+ ddAll.forEach((v,i)=>{if(v<worst){worst=v;worstD=ddDates[i];}
   if(v<-0.01){cur++;}else{if(cur>longest)longest=cur;cur=0;}});
  if(cur>longest)longest=cur;
  $("#ddStats").innerHTML=[
   ["最深回撤",`<span class="down">${nf(worst,2,"%")}</span>`],["最深回撤月",worstD],
   ["当前回撤",`<span class="down">${nf(ddAll[ddAll.length-1],2,"%")}</span>`],
-  ["最长水下等待",longest+" 月"],["数据点",String(n.dates.length)],["口径","距前高 · 月频"]]
+  ["最长水下等待",longest+" 月"],["数据点",String(ddDates.length)],["口径","距前高 · 月频 · "+rLabel]]
   .map(([a,b])=>stat(a,b)).join("");
 }
 function renderMonthly(){
