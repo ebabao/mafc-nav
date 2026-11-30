@@ -1,8 +1,8 @@
 {
   "runs": [
     {
-      "run_id": "SYNC-20261130-182239",
-      "at": "2026-11-30T18:22:43",
+      "run_id": "SYNC-20261130-202656",
+      "at": "2026-11-30T20:27:00",
       "status": "OK",
       "source": "sina",
       "new": 0,
@@ -23,13 +23,13 @@
       "stage": "Stage1 真实行情探针",
       "status": "PASS",
       "detail": "4/4 标的取到最新交易日；新增月度净值点 0（月末未确认，不编造）",
-      "elapsed_sec": 3.83
+      "elapsed_sec": 3.5
     },
     {
       "stage": "Stage2 模型状态",
       "status": "PASS",
       "detail": "v1.2上线 CAGR 12.06% / Sharpe 0.882 (v1.0对照 12.02%/0.867)，净值 229 点",
-      "elapsed_sec": 0.04
+      "elapsed_sec": 0.03
     },
     {
       "stage": "Stage3 影子进化学习",
@@ -46,8 +46,8 @@
     {
       "stage": "Stage5 看板重生成",
       "status": "PASS",
-      "detail": "dashboard/index.html 49.8KB / 5 个同源接口 / 229 净值点",
-      "elapsed_sec": 0.26
+      "detail": "dashboard/index.html 54.5KB / 5 个同源接口 / 229 净值点",
+      "elapsed_sec": 0.14
     },
     {
       "stage": "Stage6 健康检查",
@@ -339,7 +339,7 @@
       "shadow_effective": "fixed",
       "scraped": "4",
       "new_monthly_points": "0",
-      "run_id": "SYNC-20261130-202656"
+      "run_id": "SYNC-20261130-203250"
     }
   ],
   "deployment": {
