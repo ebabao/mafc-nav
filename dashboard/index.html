@@ -83,6 +83,29 @@ a{color:var(--brand);text-decoration:none}a:hover{text-decoration:underline}
 .tg.met .badge{background:#e8f7ee;color:#0b6b39}.tg.miss .badge{background:#fff1f0;color:#a52a1e}
 .note{font-size:12px;color:var(--mut);line-height:1.8;margin-top:10px}
 .note strong{color:var(--ink)}
+/* 面板介绍导读 */
+.guide{margin-top:22px}
+.guide-lead{display:flex;gap:14px;align-items:flex-start;background:#fff;border:1px solid var(--line);
+ border-radius:11px;padding:15px 18px;box-shadow:var(--shadow)}
+.guide-lead .gi{flex:0 0 34px;height:34px;border-radius:10px;background:linear-gradient(150deg,#f3e3bd,#dfc07d);
+ color:#2b2416;display:grid;place-items:center;font-weight:800;font-size:16px}
+.guide-lead .gt{font-size:15px;font-weight:700;color:var(--navy);margin:1px 0 4px}
+.guide-lead .gd{font-size:12.5px;color:var(--mut);line-height:1.8}
+.guide-lead .gd b{color:var(--ink)}
+.panels{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;margin-top:12px}
+.panel{display:block;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:11px;
+ padding:14px 15px;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s,border-color .15s}
+.panel:hover{transform:translateY(-2px);border-color:#c9b06a;box-shadow:0 8px 22px rgba(20,40,70,.10);text-decoration:none}
+.panel .pn{display:flex;align-items:center;gap:9px;font-size:13.5px;font-weight:700;color:var(--navy)}
+.panel .pno{width:22px;height:22px;border-radius:7px;background:#eef2f8;color:var(--brand);
+ display:grid;place-items:center;font-size:11px;font-weight:800;flex:0 0 22px}
+.panel .pd{font-size:12px;color:var(--mut);line-height:1.7;margin-top:7px}
+.panel .ptag{display:inline-block;margin-top:9px;font-size:10.5px;color:var(--brand);
+ background:#eef3fa;border-radius:6px;padding:2px 8px}
+.guide-note{font-size:11.5px;color:var(--mut);margin-top:11px;line-height:1.8}
+@media(max-width:980px){.panels{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.panels{grid-template-columns:1fr}
+ .guide-lead{padding:13px 14px;gap:11px}.panel{padding:12px 14px}}
 .ctrl{display:flex;flex-wrap:wrap;gap:14px;align-items:center;padding:12px 18px;border-bottom:1px solid var(--line)}
 .seg{display:flex;gap:3px;background:#f2f4f9;padding:3px;border-radius:9px}
 .seg button{border:0;background:transparent;color:var(--mut);border-radius:7px;padding:5px 11px;font-size:12px;cursor:pointer;white-space:nowrap}
@@ -194,6 +217,47 @@ code{background:#eef2f5;padding:1px 6px;border-radius:4px;font-size:12px}
 </div>
 
 <div class="wrap">
+
+<!-- 面板介绍导读 -->
+<div class="guide">
+  <div class="guide-lead">
+    <div class="gi">i</div>
+    <div>
+      <div class="gt">本看板包含哪些内容</div>
+      <div class="gd">这里展示 <b>MAFC 固定规则组合</b>（多周期 RS 动量轮动 + 双均线 MA5/12 择时 + 黄金 + 中国利率债）的
+        上线口径净值、回撤、月度收益、目标仓位与影子进化。<b>红色代表上涨、绿色代表下跌</b>（A 股习惯）。
+        下方卡片是各面板的导读，点击可跳转到对应板块；所有数据均取自本页 <code>data/*.json</code> 接口，由固定参数规则回放现场计算。</div>
+    </div>
+  </div>
+  <div class="panels">
+    <a class="panel" href="#overview"><div class="pn"><span class="pno">01</span>绩效概览</div>
+      <div class="pd">上线口径核心指标：累计收益、年化、夏普、最大回撤，及目标达成与口径说明。</div>
+      <span class="ptag">先看这里</span></a>
+    <a class="panel" href="#equity"><div class="pn"><span class="pno">02</span>净值对比</div>
+      <div class="pd">上线口径 vs 研究口径两条净值曲线，可切日/周/月/年线与时间区间。</div>
+      <span class="ptag">净值曲线</span></a>
+    <a class="panel" href="#pit"><div class="pn"><span class="pno">03</span>爬坑体验</div>
+      <div class="pd">距前期高点的回撤过程，直观感受历史最大回撤的深度与修复时间。</div>
+      <span class="ptag">回撤</span></a>
+    <a class="panel" href="#monthly"><div class="pn"><span class="pno">04</span>月度收益</div>
+      <div class="pd">月度收益热力图、月胜率与分年统计，红涨绿跌按幅度深浅映射。</div>
+      <span class="ptag">热力图</span></a>
+    <a class="panel" href="#weights"><div class="pn"><span class="pno">05</span>仓位容量</div>
+      <div class="pd">目标持仓权重与真实 ADV 容量约束，附不同成本阶梯的净值影响。</div>
+      <span class="ptag">容量</span></a>
+    <a class="panel" href="#signal"><div class="pn"><span class="pno">06</span>调仓信号</div>
+      <div class="pd">最新调仓信号、目标持仓与行情探针状态，含换手与成本拆解。</div>
+      <span class="ptag">当期信号</span></a>
+    <a class="panel" href="#shadow"><div class="pn"><span class="pno">07</span>影子进化</div>
+      <div class="pd">影子账户的旁路进化学习监控，与上线版隔离、不参与实盘。</div>
+      <span class="ptag">观察版</span></a>
+    <a class="panel" href="#rules"><div class="pn"><span class="pno">08</span>策略说明</div>
+      <div class="pd">策略运行规则、数据来源与口径边界，非执行信号、不构成投资建议。</div>
+      <span class="ptag">口径</span></a>
+  </div>
+  <div class="guide-note">说明：本页为研究记录与净值跟踪，<strong>非执行信号、不构成任何投资建议</strong>；市场有风险，投资需谨慎。</div>
+</div>
+
 <section class="sec" id="overview">
   <h2>绩效概览</h2>
   <div class="syncbar" id="syncbar"></div>
