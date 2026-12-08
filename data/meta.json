@@ -8,8 +8,8 @@
     "eyebrow": "MAFC FIXED-RULE COMPOSITE",
     "version": "上线口径 v1.2"
   },
-  "as_of": "2026-12-07",
-  "generated_at": "2026-12-06T17:17:12",
+  "as_of": "2026-12-08",
+  "generated_at": "2026-12-07T18:20:59",
   "period": {
     "start": "2007-11",
     "end": "2026-11",
@@ -20,15 +20,15 @@
   "source_prod": "mafc-nav/vendor/prod",
   "basis": "v1.2 上线口径 = 多周期RS动量(0.5·12M+0.3·6M+0.2·3M)选股 + 15bp 单边成本 + QDII 溢价>2% 不建仓 + 回撤熔断，是唯一实盘决策口径；v1.0(单周期RS12M)作历史对照。v1.2 相对 v1.0 在实盘口径全区间 Sharpe 0.867→0.882、CAGR 12.02%→12.06%，实盘口径 6 折 Walk-Forward 跑赢 5/6 折。研究口径 5bp 仅作对照，不得用于对外业绩展示。日间无新月度行情时净值沿用上月（carry_forward），不编造日波动；月度净值仅在月末数据确认后更新。",
   "sync": {
-    "last_sync": "2026-12-06T17:17:12",
-    "run_id": "SYNC-20261206-171709",
+    "last_sync": "2026-12-07T18:20:59",
+    "run_id": "SYNC-20261207-182057",
     "status": "OK",
     "source": "sina",
     "new": 0,
     "scraped": 4,
     "retry": 0,
     "fallback": false,
-    "elapsed_sec": 2.9
+    "elapsed_sec": 2.8
   },
   "live_policy": {
     "cost_bps_one_way": 15,
