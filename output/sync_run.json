@@ -1,13 +1,13 @@
 {
-  "run_id": "SYNC-20261209-212217",
-  "as_of": "2026-12-09",
-  "generated_at": "2026-12-09T21:22:20",
+  "run_id": "SYNC-20261210-234758",
+  "as_of": "2026-12-10",
+  "generated_at": "2026-12-10T23:48:01",
   "scraped": 4,
   "new": 0,
   "md": 9,
   "per_account": {
     "spx": {
-      "last_trade_date": "2026-12-09",
+      "last_trade_date": "2026-12-10",
       "available": true,
       "source": "sina",
       "attempts": [
@@ -19,7 +19,7 @@
       "note": "仅作数据新鲜度探针，不写入模型价格数据"
     },
     "ixic": {
-      "last_trade_date": "2026-12-09",
+      "last_trade_date": "2026-12-10",
       "available": true,
       "source": "sina",
       "attempts": [
@@ -31,7 +31,7 @@
       "note": "仅作数据新鲜度探针，不写入模型价格数据"
     },
     "gold": {
-      "last_trade_date": "2026-12-09",
+      "last_trade_date": "2026-12-10",
       "available": true,
       "source": "sina",
       "attempts": [
@@ -43,7 +43,7 @@
       "note": "仅作数据新鲜度探针，不写入模型价格数据"
     },
     "cnbond": {
-      "last_trade_date": "2026-12-09",
+      "last_trade_date": "2026-12-10",
       "available": true,
       "source": "sina",
       "attempts": [
@@ -67,7 +67,7 @@
       "stage": "Stage1 真实行情探针",
       "status": "PASS",
       "detail": "4/4 标的取到最新交易日；新增月度净值点 0（月末未确认，不编造）",
-      "elapsed_sec": 2.84
+      "elapsed_sec": 3.34
     },
     {
       "stage": "Stage2 模型状态",
@@ -84,7 +84,7 @@
     {
       "stage": "Stage4 日台账",
       "status": "PASS",
-      "detail": "nav_daily.csv 24 行，同日覆盖幂等，净值 carry_forward",
+      "detail": "nav_daily.csv 25 行，同日覆盖幂等，净值 carry_forward",
       "elapsed_sec": 0.0
     },
     {
@@ -171,5 +171,5 @@
     "yearly_rows": 20
   },
   "verdict": "OK",
-  "elapsed_sec": 3.1
+  "elapsed_sec": 3.6
 }
