@@ -1,8 +1,8 @@
 {
   "runs": [
     {
-      "run_id": "SYNC-20261209-212217",
-      "at": "2026-12-09T21:22:20",
+      "run_id": "SYNC-20261210-234758",
+      "at": "2026-12-10T23:48:01",
       "status": "OK",
       "source": "sina",
       "new": 0,
@@ -23,7 +23,7 @@
       "stage": "Stage1 真实行情探针",
       "status": "PASS",
       "detail": "4/4 标的取到最新交易日；新增月度净值点 0（月末未确认，不编造）",
-      "elapsed_sec": 2.84
+      "elapsed_sec": 3.34
     },
     {
       "stage": "Stage2 模型状态",
@@ -40,7 +40,7 @@
     {
       "stage": "Stage4 日台账",
       "status": "PASS",
-      "detail": "nav_daily.csv 24 行，同日覆盖幂等，净值 carry_forward",
+      "detail": "nav_daily.csv 25 行，同日覆盖幂等，净值 carry_forward",
       "elapsed_sec": 0.0
     },
     {
@@ -484,6 +484,22 @@
       "scraped": "4",
       "new_monthly_points": "0",
       "run_id": "SYNC-20261210-234758"
+    },
+    {
+      "date": "2026-12-12",
+      "nav_live": "8.643386",
+      "nav_research": "11.408713",
+      "nav_month": "2026-11",
+      "nav_source": "carry_forward_from_2026-11",
+      "live_cagr": "0.120209",
+      "live_sharpe": "0.867312",
+      "shadow_version": "s001",
+      "shadow_status": "NO_NEW_SAMPLE",
+      "shadow_degraded": "True",
+      "shadow_effective": "fixed",
+      "scraped": "4",
+      "new_monthly_points": "0",
+      "run_id": "SYNC-20261212-005738"
     }
   ],
   "deployment": {
