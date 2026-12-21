@@ -1,7 +1,7 @@
 {
-  "run_id": "SYNC-20261220-145510",
-  "as_of": "2026-12-20",
-  "generated_at": "2026-12-20T14:55:13",
+  "run_id": "SYNC-20261221-154252",
+  "as_of": "2026-12-21",
+  "generated_at": "2026-12-21T15:42:55",
   "scraped": 4,
   "new": 0,
   "md": 9,
@@ -73,7 +73,7 @@
       "stage": "Stage2 模型状态",
       "status": "PASS",
       "detail": "v1.2上线 CAGR 12.06% / Sharpe 0.882 (v1.0对照 12.02%/0.867)，净值 229 点",
-      "elapsed_sec": 0.04
+      "elapsed_sec": 0.07
     },
     {
       "stage": "Stage3 影子进化学习",
@@ -84,14 +84,14 @@
     {
       "stage": "Stage4 日台账",
       "status": "PASS",
-      "detail": "nav_daily.csv 33 行，同日覆盖幂等，净值 carry_forward",
-      "elapsed_sec": 0.0
+      "detail": "nav_daily.csv 34 行，同日覆盖幂等，净值 carry_forward",
+      "elapsed_sec": 0.01
     },
     {
       "stage": "Stage5 看板重生成",
       "status": "PASS",
       "detail": "dashboard/index.html 49.8KB / 5 个同源接口 / 229 净值点",
-      "elapsed_sec": 0.2
+      "elapsed_sec": 0.31
     },
     {
       "stage": "Stage6 健康检查",
@@ -171,5 +171,5 @@
     "yearly_rows": 20
   },
   "verdict": "OK",
-  "elapsed_sec": 3.1
+  "elapsed_sec": 3.3
 }
