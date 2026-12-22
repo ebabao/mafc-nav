@@ -1,8 +1,8 @@
 {
   "runs": [
     {
-      "run_id": "SYNC-20261220-145510",
-      "at": "2026-12-20T14:55:13",
+      "run_id": "SYNC-20261221-154252",
+      "at": "2026-12-21T15:42:55",
       "status": "OK",
       "source": "sina",
       "new": 0,
@@ -29,7 +29,7 @@
       "stage": "Stage2 模型状态",
       "status": "PASS",
       "detail": "v1.2上线 CAGR 12.06% / Sharpe 0.882 (v1.0对照 12.02%/0.867)，净值 229 点",
-      "elapsed_sec": 0.04
+      "elapsed_sec": 0.07
     },
     {
       "stage": "Stage3 影子进化学习",
@@ -40,14 +40,14 @@
     {
       "stage": "Stage4 日台账",
       "status": "PASS",
-      "detail": "nav_daily.csv 33 行，同日覆盖幂等，净值 carry_forward",
-      "elapsed_sec": 0.0
+      "detail": "nav_daily.csv 34 行，同日覆盖幂等，净值 carry_forward",
+      "elapsed_sec": 0.01
     },
     {
       "stage": "Stage5 看板重生成",
       "status": "PASS",
       "detail": "dashboard/index.html 49.8KB / 5 个同源接口 / 229 净值点",
-      "elapsed_sec": 0.2
+      "elapsed_sec": 0.31
     },
     {
       "stage": "Stage6 健康检查",
@@ -628,6 +628,22 @@
       "scraped": "4",
       "new_monthly_points": "0",
       "run_id": "SYNC-20261221-154252"
+    },
+    {
+      "date": "2026-12-22",
+      "nav_live": "8.643386",
+      "nav_research": "11.408713",
+      "nav_month": "2026-11",
+      "nav_source": "carry_forward_from_2026-11",
+      "live_cagr": "0.120209",
+      "live_sharpe": "0.867312",
+      "shadow_version": "s001",
+      "shadow_status": "NO_NEW_SAMPLE",
+      "shadow_degraded": "True",
+      "shadow_effective": "fixed",
+      "scraped": "4",
+      "new_monthly_points": "0",
+      "run_id": "SYNC-20261222-154931"
     }
   ],
   "deployment": {
